@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $release = if ($OutputDirectory) { [IO.Path]::GetFullPath($OutputDirectory) } else { Join-Path $root 'release' }
 if ($Repository -and ($Repository -notmatch '^[A-Za-z0-9_-][A-Za-z0-9_.-]*/[A-Za-z0-9_-][A-Za-z0-9_.-]*$' -or $Repository.Contains('..'))) { throw 'Expected a GitHub owner/repository' }
-if ($Version -and $Version -notmatch '^v[0-9][A-Za-z0-9._-]*$') { throw 'Expected a v-prefixed release tag' }
+if ($Version -and $Version -cnotmatch '^v[0-9][A-Za-z0-9._-]*$') { throw 'Expected a v-prefixed release tag' }
 if ($Version -and -not $Repository) { throw 'A tagged build needs -Repository OWNER/REPO' }
 $utf8 = [Text.UTF8Encoding]::new($false)
 $package = Join-Path $release 'webterm'

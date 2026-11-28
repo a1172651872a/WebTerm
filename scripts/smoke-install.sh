@@ -38,7 +38,8 @@ case "$mode" in
   published)
     installer=$work/webterm.sh
     curl --fail --silent --show-error --location --retry 3 \
-      "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/webterm.sh" -o "$installer"
+      "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/latest/download/webterm.sh" -o "$installer"
+    grep -Fxq "RELEASE_VERSION='$tag'" "$installer"
     set --
     ;;
   *) echo 'Unknown test mode.' >&2; exit 2 ;;

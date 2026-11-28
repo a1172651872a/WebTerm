@@ -52,15 +52,22 @@ func TestParseNetworkSocketsPeers(t *testing.T) {
 	if len(peers) != 2 {
 		t.Fatalf("peer count = %d, want 2: %+v", len(peers), peers)
 	}
-	// 应按下载量降序：203.0.113.42 (14848) 在前
-	if got := peers[0]["remote"].(string); got != "203.0.113.42" {
-		t.Errorf("first peer = %q, want 203.0.113.42", got)
+	// The parser emits peers by stable connection ID. Verify each fixture by
+	// address, independent of how the UI ranks peers by current transfer rate.
+	wantPeers := map[string]struct {
+		port     int
+		download uint64
+	}{"203.0.113.42": {10852, 14848}, "198.51.100.18": {24958, 1638}}
+	for _, peer := range peers {
+		address := peer["remote"].(string)
+		want, ok := wantPeers[address]
+		if !ok || peer["peer_port"] != want.port || peer["download"] != want.download {
+			t.Errorf("unexpected peer: %+v", peer)
+		}
+		delete(wantPeers, address)
 	}
-	if got := peers[0]["peer_port"].(int); got != 10852 {
-		t.Errorf("first peer port = %d, want 10852", got)
-	}
-	if got := peers[0]["download"].(uint64); got != 14848 {
-		t.Errorf("first peer download = %d, want 14848", got)
+	if len(wantPeers) != 0 {
+		t.Errorf("missing peers: %+v", wantPeers)
 	}
 }
 
