@@ -1,0 +1,24 @@
+# Build from the extracted release package; no Go/Node source is required.
+FROM alpine:3.22
+ARG TARGETARCH
+ARG ALPINE_REPOSITORY=https://dl-cdn.alpinelinux.org/alpine
+RUN sed -i "s|https://dl-cdn.alpinelinux.org/alpine|${ALPINE_REPOSITORY}|" /etc/apk/repositories \
+    && apk add --no-cache ca-certificates tzdata \
+    && addgroup -S -g 10001 webterm \
+    && adduser -S -D -H -u 10001 -G webterm webterm \
+    && mkdir -p /app/data /app/web \
+    && chown -R 10001:10001 /app
+COPY bin/webterm-linux-${TARGETARCH} /usr/local/bin/webterm
+COPY web/ /app/frontend/
+COPY LICENSE NOTICE /app/
+COPY licenses/ /app/licenses/
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod 0755 /usr/local/bin/webterm /usr/local/bin/docker-entrypoint.sh
+USER 10001:10001
+WORKDIR /app
+VOLUME ["/app/data"]
+EXPOSE 8080
+ENV WEBTERM_LISTEN=0.0.0.0:8080 \
+    WEBTERM_DATA_DIR=/app/data \
+    WEBTERM_WEB_DIR=/app/web
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]

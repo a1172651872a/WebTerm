@@ -1,0 +1,114 @@
+name: WebTerm CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: true
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - name: Check dependency licenses
+        run: node scripts/check-licenses.mjs --npm-only
+      - name: Frontend logic tests
+        run: node --test web/src/*.test.js
+      - name: Initial JavaScript size budget
+        run: node scripts/check-frontend-size.mjs
+      - name: Build isolated browser test server
+        run: mkdir -p .local && CGO_ENABLED=0 go build -o .local/webterm-ui-qa ./cmd/webterm
+      - name: Install Chromium and Firefox
+        working-directory: web
+        run: npx playwright install --with-deps chromium firefox
+      - name: Browser regression
+        run: node scripts/verify-frontend.cjs
+      - name: Request lifecycle regression
+        run: node scripts/verify-resources.cjs
+      - name: List Worker sampling and query regression
+        run: node scripts/verify-list-query.cjs
+      - name: Browser report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-verification
+          path: |
+            .local/frontend-verification.json
+            .local/resources-verification.json
+            .local/list-query-verification.json
+            .local/qa-frontend-*/*.png
+
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+          cache: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Inspect Go dependency license texts
+        run: node scripts/check-licenses.mjs --go-only
+      - name: Check Go formatting
+        shell: bash
+        run: test -z "$(gofmt -l cmd)"
+      - run: go vet ./...
+      - run: go test -race -count=1 -timeout 600s ./...
+      - name: Build Linux release binaries
+        shell: bash
+        run: |
+          mkdir -p .ci-bin
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath -ldflags='-s -w' -o ".ci-bin/webterm-linux-$arch" ./cmd/webterm
+            CGO_ENABLED=0 GOOS=linux GOARCH="$arch" go build -trimpath -ldflags='-s -w' -o ".ci-bin/webterm-agent-linux-$arch" ./cmd/agent
+          done
+
+  shell-and-deploy:
+    runs-on: ubuntu-latest
+    needs: [frontend, backend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate shell scripts
+        shell: bash
+        run: |
+          find . -maxdepth 2 -type f \( -name '*.sh' -o -name '*.sysv' -o -name '*.openrc' \) -print0 | xargs -0 -r -n1 sh -n
+      - name: Validate compose files
+        run: docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.test.yml config --quiet
+      - name: Build Docker image
+        run: docker build --tag webterm:ci .
+      - name: Start isolated Compose test stack
+        env:
+          WEBTERM_PORT: 18080
+          WEBTERM_ADMIN_PASSWORD: webterm-ci-only-password
+        run: docker compose -p webterm-ci -f deploy/docker-compose.yml -f deploy/docker-compose.test.yml up -d --build --wait
+      - name: Verify container session continuity
+        env:
+          WEBTERM_PORT: 18080
+          WEBTERM_ADMIN_PASSWORD: webterm-ci-only-password
+        run: node scripts/verify-compose.cjs
+      - name: Container logs
+        if: failure()
+        run: docker compose -p webterm-ci -f deploy/docker-compose.yml -f deploy/docker-compose.test.yml logs --no-color
+      - name: Remove isolated Compose test stack
+        if: always()
+        run: docker compose -p webterm-ci -f deploy/docker-compose.yml -f deploy/docker-compose.test.yml down --volumes --remove-orphans

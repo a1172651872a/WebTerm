@@ -1,0 +1,186 @@
+{
+  "reviewed": "2026-10-08",
+  "note": "Approved exact license text hashes. Inspect the entire changed text before adding a new hash; never approve by module path or substring.",
+  "files": {
+    "cc0975a5f6305145bdd7b41ce9479632fdac3870e6ac4281f28017f18c767c4e": {
+      "licenses": [
+        "ISC"
+      ],
+      "source": "github.com/coder/websocket@v1.8.14/LICENSE.txt"
+    },
+    "a2a1cea59d9c2d71908082f516f86bb560abf857646ecf69d70c121ead14aef4": {
+      "licenses": [
+        "MIT"
+      ],
+      "source": "github.com/creack/pty@v1.1.24/LICENSE"
+    },
+    "0a8d61ed3cbfd5312326e8126c31ce9c627a283adc99131b56896d29ada04b2d": {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "source": "github.com/google/uuid@v1.6.0/LICENSE"
+    },
+    "467f95e074fe23079a5623ed652619682692041b8551da27e3c2ddb9659a1507": {
+      "licenses": [
+        "MIT"
+      ],
+      "source": "github.com/jackc/pgx/v5@v5.7.6/LICENSE"
+    },
+    "adb1663fda031df8f4344aa68f299fd87d80353e31339406742ded21dae65702": {
+      "licenses": [
+        "MIT"
+      ],
+      "source": "github.com/jackc/pgpassfile@v1.0.0/LICENSE"
+    },
+    "fc505773403fe869ed64cc2235cdd13988a427bb7e3a7e7004a3f4b27420f8fc": {
+      "licenses": [
+        "MIT"
+      ],
+      "source": "github.com/jackc/pgservicefile@v0.0.0-20240606120523-5a60cdf6a761/LICENSE"
+    },
+    "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad": {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "source": "golang.org/x/sys@v0.36.0/LICENSE"
+    },
+    "2d50e98a4900b4d6457a38d39c1432fdc156fc2f7b365f2e33ec9344acbb0057": {
+      "licenses": [
+        "MIT"
+      ],
+      "source": "github.com/jackc/puddle/v2@v2.2.2/LICENSE"
+    },
+    "dd26a7abddd02e2d0aba97805b31f248ef7835d9e10da289b22e3b8ab78b324d": {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "source": "github.com/remyoudompheng/bigfft@v0.0.0-20230129092748-24d4a6f8daec/LICENSE"
+    },
+    "f5b5087b8e596d015cfea7db26527fe67a196c18ca37415c288dd2534ff74c37": {
+      "licenses": [
+        "BSD-2-Clause"
+      ],
+      "source": "github.com/pkg/sftp@v1.13.9/LICENSE"
+    },
+    "c844a90215df09623d43e9aaddcbf4bee8a3f095e838685d1fa59b015bf95e7a": {
+      "licenses": [
+        "MIT"
+      ],
+      "source": "github.com/creack/goselect@v0.1.2/LICENSE"
+    },
+    "9c775dae0c8089a7aa186af1eff98237933ee3edc3b949874beb72bfe08895a8": {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "source": "go.bug.st/serial@v1.6.4/LICENSE"
+    },
+    "a973b4498c13eb74baa2a8e5c351426a6826f2fcdd909916dbe53ee2e755fd71": {
+      "licenses": [
+        "MIT"
+      ],
+      "source": "github.com/dustin/go-humanize@v1.0.1/LICENSE"
+    },
+    "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067": {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "source": "modernc.org/memory@v1.8.2/LICENSE-GO"
+    },
+    "657707d00e00d3077e4ccfac2d6a123ad908c3f503370798eb2cb52e68e135a6": {
+      "licenses": [
+        "MIT"
+      ],
+      "source": "modernc.org/libc@v1.61.13/honnef.co/go/netdb/LICENSE"
+    },
+    "95ff867eb55a56935fa7492406cfa953fb7c13ca73f4c0a86ae05756b4605600": {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "source": "modernc.org/libc@v1.61.13/LICENSE"
+    },
+    "bfa9bf72a72ca009fd62a8f84fca3dca67e51d93af96352723646599898b6cf5": {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "source": "modernc.org/mathutil@v1.7.1/LICENSE"
+    },
+    "c05630f9ca899ea094620d37daea6ba66f99adbf9268ea5fea9db607e1102bd9": {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "source": "modernc.org/mathutil@v1.7.1/mersenne/LICENSE"
+    },
+    "59895e669f48f168b6b858358f6005779cdf40a265f7828813061b56af67b496": {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "source": "modernc.org/memory@v1.8.2/LICENSE"
+    },
+    "c2eba69f20d05414538c3a5df7694dde392e065ff70882e1625e90f5d6659fff": {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "source": "modernc.org/memory@v1.8.2/LICENSE-MMAP-GO"
+    },
+    "c6fe05491a60ae13bcd223088d2705e36dede24e5587226231d2459ada5c4822": {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "source": "modernc.org/sqlite@v1.36.3/LICENSE"
+    },
+    "ad1e64b82c04fb2ee6bfe521bff01266971ffaa70500024d4ac767c6033aafb9": {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "source": "github.com/shirou/gopsutil/v4@v4.25.9/LICENSE"
+    },
+    "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30": {
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "source": "github.com/tklauser/numcpus@v0.10.0/LICENSE"
+    },
+    "fdaaa923d83d44f8b2ed1185600c5aa8c10673f11fba9feb78bd2816786fd6be": {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "source": "github.com/tklauser/go-sysconf@v0.3.15/LICENSE"
+    },
+    "e0b206fba86a4f7f0b154ed594dc1b662e41a75ce00a143c576a101ca0626913": {
+      "licenses": [
+        "MIT"
+      ],
+      "source": "github.com/UserExistsError/conpty@v0.1.4/LICENSE"
+    },
+    "08eab1118c80885fa1fa6a6dd7303f65a379fcb3733e063d20d1bbc2c76e6fa1": {
+      "licenses": [
+        "MIT"
+      ],
+      "source": "github.com/mattn/go-isatty@v0.0.20/LICENSE"
+    },
+    "38ae43959daf953a393a585b2988672cb65a5a541aca0d0be5e72595a0a16883": {
+      "licenses": [
+        "MIT"
+      ],
+      "source": "github.com/ncruces/go-strftime@v0.1.9/LICENSE"
+    },
+    "d883dbca28769ff23dd4368a8edb7ad9f9f23a8f86adde2875c6e41a828aac62": {
+      "licenses": [
+        "MIT"
+      ],
+      "source": "github.com/go-ole/go-ole@v1.2.6/LICENSE"
+    },
+    "66e24ffb77bdafac86bd5c47ea1c3d44e2d7546ca9caa219ee66a110584864e7": {
+      "licenses": [
+        "MIT"
+      ],
+      "source": "github.com/yusufpapurcu/wmi@v1.2.4/LICENSE"
+    },
+    "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1": {
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "source": "github.com/ebitengine/purego@v0.9.0/LICENSE"
+    }
+  }
+}

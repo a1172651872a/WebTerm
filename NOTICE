@@ -1,0 +1,15 @@
+WebTerm
+Copyright 2026 WebTerm contributors
+
+This distribution includes third-party components. Release packages contain
+their license and copyright notices under licenses/npm and licenses/go, and
+an inventory in licenses/inventory.json. The Go standard-library license is
+included as licenses/Go-LICENSE. Source metadata is in go.mod and
+web/package-lock.json; it is not a substitute for the packaged license texts.
+
+scripts/check-licenses.mjs validates exact SPDX expressions for all locked
+npm dependencies and compares Go dependency license texts against reviewed
+SHA-256 hashes for Linux, Windows and macOS. Changed or unknown license texts
+require review. The distributed runtime chooses permissive alternatives
+where available. The build-only Lightning CSS tool uses MPL-2.0; it is not
+bundled in the WebTerm runtime. See the inventory for per-dependency details.

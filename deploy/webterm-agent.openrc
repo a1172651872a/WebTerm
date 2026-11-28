@@ -1,0 +1,21 @@
+#!/sbin/openrc-run
+name="webterm-agent"
+description="WebTerm host metrics agent"
+command="/usr/local/bin/webterm-agent"
+command_background="yes"
+pidfile="/run/webterm-agent.pid"
+output_log="/var/log/webterm-agent.log"
+error_log="/var/log/webterm-agent.log"
+
+depend() {
+  need net
+  after firewall
+}
+
+start_pre() {
+  [ -r /etc/webterm-agent.env ] || { eerror "missing /etc/webterm-agent.env"; return 1; }
+  set -a
+  . /etc/webterm-agent.env
+  set +a
+  command_args="--url ${WEBTERM_AGENT_URL} --token-file /etc/webterm-agent.token --interval ${WEBTERM_AGENT_INTERVAL:-1s}"
+}

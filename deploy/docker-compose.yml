@@ -1,0 +1,77 @@
+services:
+  sessions:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: "${WEBTERM_SESSION_IMAGE:-webterm-sessions:local}"
+    restart: unless-stopped
+    ports:
+      - "${WEBTERM_PORT:-8080}:8080"
+    environment:
+      WEBTERM_LISTEN: 0.0.0.0:8080
+      WEBTERM_DATA_DIR: /app/data
+      WEBTERM_WEB_DIR: /app/web
+      WEBTERM_SECURE_COOKIE: "${WEBTERM_SECURE_COOKIE:-0}"
+      WEBTERM_GUACD_ADDRESS: guacd:4822
+      WEBTERM_ADMIN_PASSWORD: "${WEBTERM_ADMIN_PASSWORD:-}"
+      WEBTERM_WORKER_LISTEN: 127.0.0.1:8081
+      WEBTERM_ROLE: sessions
+    command: ["-role", "sessions", "-upstream", "http://127.0.0.1:8081"]
+    volumes:
+      - webterm-data:/app/data
+      - webterm-web:/app/web
+    depends_on:
+      - guacd
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+
+  # Shares the session container's network namespace, so internal APIs stay
+  # on loopback. Recreate only this service during ordinary application updates.
+  webterm:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: "${WEBTERM_WEB_IMAGE:-webterm:local}"
+    network_mode: service:sessions
+    restart: unless-stopped
+    depends_on:
+      sessions:
+        condition: service_healthy
+    environment:
+      WEBTERM_LISTEN: 0.0.0.0:8080
+      WEBTERM_WORKER_LISTEN: 127.0.0.1:8081
+      WEBTERM_DATA_DIR: /app/data
+      WEBTERM_WEB_DIR: /app/web
+      WEBTERM_SECURE_COOKIE: "${WEBTERM_SECURE_COOKIE:-0}"
+      WEBTERM_GUACD_ADDRESS: guacd:4822
+      WEBTERM_ROLE: web
+    command: ["-role", "web", "-upstream", "http://127.0.0.1:8080"]
+    volumes:
+      - webterm-data:/app/data
+      - webterm-web:/app/web
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 10s
+
+  # Guacamole is only used by RDP/VNC desktop sessions. It is kept on the
+  # private compose network; the WebTerm port is the only port published.
+  guacd:
+    image: guacamole/guacd:1.6.0
+    restart: unless-stopped
+    expose:
+      - "4822"
+    environment:
+      GUACD_LOG_LEVEL: warning
+
+volumes:
+  webterm-data:
+  webterm-web:

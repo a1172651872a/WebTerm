@@ -1,0 +1,18 @@
+#!/sbin/openrc-run
+name="webterm"
+description="WebTerm SSH operations console"
+command="/opt/webterm/webterm"
+command_args="-role web"
+command_user="webterm:webterm"
+command_background="yes"
+pidfile="/run/webterm.pid"
+output_log="/var/lib/webterm/webterm.log"
+error_log="/var/lib/webterm/webterm.log"
+
+depend() { need net webterm-sessions; }
+
+start_pre() {
+  set -a
+  . /etc/webterm/webterm.env
+  set +a
+}

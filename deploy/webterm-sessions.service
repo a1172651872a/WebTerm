@@ -1,0 +1,23 @@
+[Unit]
+Description=WebTerm persistent SSH session service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=webterm
+Group=webterm
+WorkingDirectory=/opt/webterm
+EnvironmentFile=/etc/webterm/webterm.env
+ExecStart=/opt/webterm/webterm-sessions -role sessions
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65535
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/webterm
+
+[Install]
+WantedBy=multi-user.target

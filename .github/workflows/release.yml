@@ -1,0 +1,100 @@
+name: Publish Linux release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag, e.g. v0.1.0'
+        required: true
+        type: string
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+concurrency:
+  group: webterm-publish
+  cancel-in-progress: false
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+      - name: Build and audit release assets
+        shell: pwsh
+        run: ./scripts/package.ps1 -Repository $env:GITHUB_REPOSITORY -Version $env:RELEASE_TAG
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-release
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            release/webterm-linux.tar.gz
+            release/webterm-linux.zip
+            release/webterm.sh
+            release/SHA256SUMS.txt
+            release/release-tag.txt
+
+  install:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-release
+          path: assets
+      - name: Install, verify health, sign in and upgrade in place
+        run: sh scripts/smoke-install.sh staged assets
+
+  publish:
+    needs: install
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-release
+          path: assets
+      - name: Publish the tested archives and installer together
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=$RELEASE_TAG
+          if git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then
+            test "$(git rev-parse "$tag^{commit}")" = "$GITHUB_SHA"
+          fi
+          base="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag"
+          sed "s|@RELEASE_BASE@|$base|g; s|@RELEASE_TAG@|$tag|g" .github/release-notes.md > "$RUNNER_TEMP/notes.md"
+          (cd assets && sha256sum -c SHA256SUMS.txt)
+          gh release create "$tag" assets/webterm.sh assets/webterm-linux.tar.gz assets/webterm-linux.zip assets/SHA256SUMS.txt assets/release-tag.txt \
+            --target "$GITHUB_SHA" --title "WebTerm $tag" --notes-file "$RUNNER_TEMP/notes.md" --latest
+
+  public-install:
+    needs: publish
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and upgrade from the public GitHub URLs
+        run: sh scripts/smoke-install.sh published

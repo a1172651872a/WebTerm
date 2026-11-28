@@ -1,0 +1,18 @@
+[Unit]
+Description=WebTerm host metrics agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/webterm-agent.env
+ExecStart=/usr/local/bin/webterm-agent --url ${WEBTERM_AGENT_URL} --token-file /etc/webterm-agent.token --interval ${WEBTERM_AGENT_INTERVAL}
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

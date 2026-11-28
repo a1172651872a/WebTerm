@@ -1,0 +1,12 @@
+services:
+  target-ubuntu:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.ssh-test
+    ports:
+      - "127.0.0.1:2222:2222"
+  target-alpine:
+    image: alpine:3.22
+    command: ["sh", "-c", "apk add --no-cache openssh && adduser -D tester && echo 'tester:test' | chpasswd && ssh-keygen -A && /usr/sbin/sshd -D -e"]
+    ports:
+      - "127.0.0.1:2223:22"

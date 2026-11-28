@@ -1,0 +1,18 @@
+#!/sbin/openrc-run
+name="webterm-sessions"
+description="WebTerm persistent SSH session service"
+command="/opt/webterm/webterm-sessions"
+command_args="-role sessions"
+command_user="webterm:webterm"
+command_background="yes"
+pidfile="/run/webterm-sessions.pid"
+output_log="/var/lib/webterm/webterm-sessions.log"
+error_log="/var/lib/webterm/webterm-sessions.log"
+
+depend() { need net; }
+
+start_pre() {
+  set -a
+  . /etc/webterm/webterm.env
+  set +a
+}
